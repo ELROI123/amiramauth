@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>אימות מייל הושלם</title>
+  <meta name="color-scheme" content="light dark" />
+
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --bg2: #0b0f17;
+      --card: rgba(255,255,255,.08);
+      --glass: rgba(255,255,255,.12);
+      --border: rgba(255,255,255,.18);
+      --fg: #e6f0ff;
+      --muted: #bfd0e6;
+      --primary: #22d3ee;
+      --accent: #a78bfa;
+      --hot: #f472b6;
+      --glow: 0 0 25px rgba(34,211,238,.45), 0 0 60px rgba(167,139,250,.35);
+      --ring: 0 0 0 2px rgba(255,255,255,.08) inset, 0 24px 60px rgba(0,0,0,.35);
+      --success-bg: rgba(34,211,238,.18);
+      --success-brd: rgba(34,211,238,.35);
+      --success-fg: var(--fg);
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #e9f0ff;
+        --bg2: #f7faff;
+        --card: rgba(255,255,255,.7);
+        --glass: rgba(255,255,255,.9);
+        --border: rgba(12,22,44,.08);
+        --fg: #0e1726;
+        --muted: #445069;
+        --glow: 0 0 25px rgba(34,211,238,.35), 0 0 60px rgba(167,139,250,.25);
+        --ring: 0 0 0 2px rgba(14,23,38,.04) inset, 0 24px 60px rgba(10,14,22,.06);
+        --success-bg: rgba(34,211,238,.14);
+        --success-brd: rgba(34,211,238,.28);
+        --success-fg: var(--fg);
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      min-height: 100%;
+    }
+
+    body {
+      margin: 0;
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background:
+        radial-gradient(1200px 700px at 120% -10%, rgba(34,211,238,.18), transparent 55%),
+        radial-gradient(1000px 600px at -20% 110%, rgba(167,139,250,.16), transparent 55%),
+        linear-gradient(160deg, var(--bg) 0%, var(--bg2) 100%);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+      overflow-x: hidden;
+    }
+
+    .confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .confetti span {
+      position: absolute;
+      top: -20px;
+      width: 8px;
+      height: 14px;
+      border-radius: 2px;
+      animation: drop 5.5s linear infinite;
+    }
+
+    @keyframes drop {
+      0% {
+        transform: translateY(-10vh) rotate(0);
+        opacity: 0;
+      }
+      5% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(110vh) rotate(720deg);
+        opacity: .9;
+      }
+    }
+
+    .card {
+      position: relative;
+      width: min(720px, 100%);
+      padding: 28px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, var(--card), transparent 140%), var(--glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(18px);
+      box-shadow: var(--ring), var(--glow);
+      z-index: 1;
+    }
+
+    .header {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .badge {
+      width: 70px;
+      min-width: 70px;
+      height: 70px;
+      border-radius: 16px;
+      background:
+        radial-gradient(90px 90px at 30% 30%, rgba(255,255,255,.25), transparent),
+        linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 34px;
+      box-shadow: 0 12px 30px rgba(34,211,238,.35), 0 24px 60px rgba(167,139,250,.3);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 1.1rem + 1.2vw, 2.1rem);
+      letter-spacing: .2px;
+    }
+
+    p.lead {
+      margin: .35rem 0 0 0;
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 18px 0;
+    }
+
+    .success-box {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--success-bg);
+      color: var(--success-fg);
+      border: 1px solid var(--success-brd);
+      box-shadow: inset 0 0 18px rgba(34,211,238,.08);
+      line-height: 1.55;
+    }
+
+    .success-box .dot {
+      width: 10px;
+      min-width: 10px;
+      height: 10px;
+      margin-top: 7px;
+      border-radius: 50%;
+      background: #22d3ee;
+      box-shadow: 0 0 10px #22d3ee;
+    }
+
+    .actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .btn {
+      position: relative;
+      border: none;
+      cursor: pointer;
+      user-select: none;
+      text-decoration: none;
+      padding: 14px 18px;
+      border-radius: 14px;
+      color: #06131a;
+      font-weight: 800;
+      letter-spacing: .2px;
+      background: linear-gradient(135deg, white 0%, #e6f9ff 60%, #f8f5ff 100%);
+      box-shadow: 0 10px 22px rgba(34,211,238,.25), 0 14px 48px rgba(167,139,250,.24);
+      transition: transform .14s ease, box-shadow .14s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 26px rgba(34,211,238,.28), 0 22px 60px rgba(167,139,250,.32);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn.secondary {
+      background: transparent;
+      color: var(--fg);
+      border: 1px solid var(--border);
+      box-shadow: none;
+      padding: 13px 16px;
+    }
+
+    .btn.secondary:hover {
+      background: rgba(255,255,255,.06);
+    }
+
+    .bar {
+      position: relative;
+      height: 6px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255,255,255,.08);
+      margin-top: 16px;
+    }
+
+    .bar span {
+      position: absolute;
+      inset: 0;
+      width: 38%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      border-radius: inherit;
+      animation: load 2s ease-in-out infinite;
+      box-shadow: 0 0 12px rgba(34,211,238,.45);
+    }
+
+    @keyframes load {
+      0% {
+        transform: translateX(-120%);
+      }
+      50% {
+        transform: translateX(30%);
+      }
+      100% {
+        transform: translateX(120%);
+      }
+    }
+
+    .small-note {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: .92rem;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 22px;
+      }
+
+      .header {
+        align-items: flex-start;
+      }
+
+      .badge {
+        width: 58px;
+        min-width: 58px;
+        height: 58px;
+        font-size: 28px;
+      }
+
+      .btn {
+        width: 100%;
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="confetti" id="confetti"></div>
+
+  <main class="card" role="main" aria-labelledby="title">
+    <div class="header">
+      <div class="badge" aria-hidden="true">✓</div>
+      <div>
+        <h1 id="title">האימייל אומת בהצלחה!</h1>
+        <p id="lead" class="lead">מחזיר אותך לאפליקציית אנגלית לאמירנט…</p>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="success-box">
+      <div class="dot" aria-hidden="true"></div>
+      <div id="hintText">
+        אם האפליקציה לא נפתחת אוטומטית, לחץ על הכפתור “פתח את האפליקציה”.
+        אם זה עדיין לא עובד, חזור לאפליקציה ידנית והתחבר עם המייל והסיסמה שלך.
+      </div>
+    </div>
+
+    <div class="actions">
+      <a id="openAppBtn" class="btn" href="#" rel="noopener">פתח את האפליקציה</a>
+      <button class="btn secondary" id="closeWin" type="button">סגור חלון</button>
+    </div>
+
+    <div class="bar" aria-hidden="true"><span></span></div>
+
+    <p class="small-note" id="fallbackText">
+      האימות כבר בוצע. גם אם הכפתור לא פותח את האפליקציה, אפשר פשוט לפתוח אותה ידנית ולהתחבר.
+    </p>
+  </main>
+
+  <script>
+    const BASE_DEEP_LINK = "io.supabase.flutter://login-callback";
+
+    const STR = {
+      he: {
+        title: "האימייל אומת בהצלחה!",
+        lead: "מחזיר אותך לאפליקציית אנגלית לאמירנט…",
+        hint: "אם האפליקציה לא נפתחת אוטומטית, לחץ על הכפתור “פתח את האפליקציה”. אם זה עדיין לא עובד, חזור לאפליקציה ידנית והתחבר עם המייל והסיסמה שלך.",
+        open: "פתח את האפליקציה",
+        close: "סגור חלון",
+        fallback: "האימות כבר בוצע. גם אם הכפתור לא פותח את האפליקציה, אפשר פשוט לפתוח אותה ידנית ולהתחבר."
+      },
+      en: {
+        title: "Email verified successfully!",
+        lead: "Taking you back to Amirnet English…",
+        hint: "If the app does not open automatically, tap “Open the app”. If it still does not work, open the app manually and sign in with your email and password.",
+        open: "Open the app",
+        close: "Close",
+        fallback: "Your email has already been verified. If the button does not open the app, open it manually and sign in."
+      }
+    };
+
+    function pickLocale() {
+      try {
+        const n = (navigator.language || "").toLowerCase();
+        return n.startsWith("he") || n.startsWith("iw") ? "he" : "en";
+      } catch (e) {
+        return "he";
+      }
+    }
+
+    function collectParams() {
+      const all = {};
+
+      function pull(raw) {
+        try {
+          if (!raw) return;
+          const cleaned = raw.replace(/^[?#]/, "");
+          if (!cleaned) return;
+
+          const params = new URLSearchParams(cleaned);
+          params.forEach((value, key) => {
+            if (key && value != null && value !== "") {
+              all[key] = value;
+            }
+          });
+        } catch (e) {
+          // Never break the page because of malformed params.
+        }
+      }
+
+      pull(window.location.search);
+      pull(window.location.hash);
+
+      return all;
+    }
+
+    function buildQueryString(params) {
+      try {
+        const p = new URLSearchParams();
+
+        Object.keys(params || {}).forEach((key) => {
+          const value = params[key];
+          if (key && value != null && value !== "") {
+            p.set(key, value);
+          }
+        });
+
+        const s = p.toString();
+        return s ? "?" + s : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
+    function buildDeepLink() {
+      // Important:
+      // Do NOT use new URL(BASE_DEEP_LINK) here.
+      // Some browsers can behave inconsistently with custom app schemes.
+      try {
+        return BASE_DEEP_LINK + buildQueryString(collectParams());
+      } catch (e) {
+        return BASE_DEEP_LINK;
+      }
+    }
+
+    function openApp() {
+      try {
+        const link = buildDeepLink();
+        window.location.href = link;
+      } catch (e) {
+        // Keep page visible. User can still open the app manually.
+      }
+    }
+
+    function sprinkle() {
+      try {
+        const colors = ["#22d3ee", "#a78bfa", "#f472b6", "#fffffe", "#7dd3fc", "#c4b5fd"];
+        const root = document.getElementById("confetti");
+        if (!root) return;
+
+        for (let i = 0; i < 50; i++) {
+          const el = document.createElement("span");
+          el.style.left = Math.random() * 100 + "%";
+          el.style.background = colors[i % colors.length];
+          el.style.animationDelay = Math.random() * 2 + "s";
+          root.appendChild(el);
+        }
+      } catch (e) {
+        // Confetti is cosmetic only.
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+      try {
+        const lang = pickLocale();
+        const t = STR[lang] || STR.he;
+
+        document.documentElement.lang = lang;
+        document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
+        document.title = t.title;
+
+        const title = document.getElementById("title");
+        const lead = document.getElementById("lead");
+        const hintText = document.getElementById("hintText");
+        const openAppBtn = document.getElementById("openAppBtn");
+        const closeWin = document.getElementById("closeWin");
+        const fallbackText = document.getElementById("fallbackText");
+
+        if (title) title.textContent = t.title;
+        if (lead) lead.textContent = t.lead;
+        if (hintText) hintText.textContent = t.hint;
+        if (fallbackText) fallbackText.textContent = t.fallback;
+
+        const deepLink = buildDeepLink();
+
+        if (openAppBtn) {
+          openAppBtn.textContent = t.open;
+          openAppBtn.setAttribute("href", deepLink);
+          openAppBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            openApp();
+          });
+        }
+
+        if (closeWin) {
+          closeWin.textContent = t.close;
+          closeWin.addEventListener("click", function () {
+            try {
+              window.close();
+            } catch (e) {
+              // Ignore.
+            }
+          });
+        }
+
+        sprinkle();
+
+        // Try to open the app automatically, but never hide the fallback page.
+        setTimeout(function () {
+          openApp();
+        }, 1800);
+      } catch (e) {
+        // Last-resort fallback: keep visible text on screen.
+        try {
+          document.body.innerHTML =
+            '<main style="font-family:Arial,sans-serif;direction:rtl;padding:24px;line-height:1.6">' +
+            '<h1>האימייל אומת בהצלחה!</h1>' +
+            '<p>אפשר לחזור עכשיו לאפליקציה ולהתחבר עם המייל והסיסמה שלך.</p>' +
+            '<p><a href="io.supabase.flutter://login-callback">פתח את האפליקציה</a></p>' +
+            '</main>';
+        } catch (_) {}
+      }
+    });
+  </script>
+</body>
+</html>
